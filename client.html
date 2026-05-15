@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>WebSocket Chat</title>
+</head>
+<body>
+  <h2>Chat Room</h2>
+  <input id="name" type="text" placeholder="Enter your name" />
+  <button onclick="setName()">Set Name</button>
+  <br><br>
+  <input id="msg" type="text" placeholder="Type message..." />
+  <button onclick="sendMessage()">Send</button>
+  <div id="log"></div>
+
+  <script>
+    const ws = new WebSocket("ws://localhost:5244/chat");
+    const log = document.getElementById("log");
+
+    document.getElementById('msg').addEventListener('keydown', function(event) {
+        if (event.keyCode === 13) {
+        sendMessage();
+        event.preventDefault();
+        }
+    });
+
+    ws.onmessage = (event) => {
+      const p = document.createElement("p");
+      p.textContent = event.data;
+      log.appendChild(p);
+    };
+
+    function setName() {
+      const name = document.getElementById("name").value;
+      ws.send("NAME: " + name);
+    }
+
+    function sendMessage() {
+      const msg = document.getElementById("msg").value;
+      ws.send(msg);
+      document.getElementById("msg").value = "";
+    }
+  </script>
+</body>
+</html>
